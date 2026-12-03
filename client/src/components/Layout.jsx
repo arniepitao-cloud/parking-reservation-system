@@ -1,0 +1,9 @@
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { CarFront, LayoutDashboard, ParkingSquare, CalendarDays, Users, LogOut, CircleUserRound } from 'lucide-react';
+import { useAuth } from '../store/authStore';
+export default function Layout() {
+  const { user, logout } = useAuth(); const navigate = useNavigate();
+  const links = user?.role === 'admin' ? [['/admin', 'Dashboard', LayoutDashboard], ['/admin/slots', 'Parking spaces', ParkingSquare], ['/admin/reservations', 'Reservations', CalendarDays], ['/admin/users', 'Users', Users]] : [['/customer', 'Find parking', ParkingSquare], ['/customer/reservations', 'My reservations', CalendarDays]];
+  const signOut = () => { logout(); navigate('/login'); };
+  return <div className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-icon"><CarFront size={23}/></span><span>ParkWise<small>PARKING RESERVATION</small></span></div><div className="nav-label">WORKSPACE</div><nav>{links.map(([to,label,Icon])=><NavLink key={to} to={to} end className={({isActive})=>`nav-link ${isActive?'active':''}`}><Icon size={18}/>{label}</NavLink>)}</nav><div className="sidebar-bottom"><div className="user-mini"><span className="avatar"><CircleUserRound size={19}/></span><span><b>{user?.name}</b><small>{user?.role === 'admin' ? 'Administrator' : 'Customer'}</small></span></div><button className="signout" onClick={signOut}><LogOut size={17}/> Sign out</button></div></aside><main className="main-area"><header className="topbar"><div><span className="eyebrow">PARKING MADE SIMPLE</span><h2>{user?.role === 'admin' ? 'Management portal' : 'Customer portal'}</h2></div><div className="top-user"><span className="status-dot"/> Online <span className="top-avatar">{user?.name?.charAt(0)?.toUpperCase()}</span></div></header><section className="page-content"><Outlet/></section></main></div>
+}
